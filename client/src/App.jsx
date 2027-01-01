@@ -6,6 +6,7 @@ import { STARTER_TEMPLATES } from './state/starterTemplates.js';
 
 import LoginPage from './components/Auth/LoginPage.jsx';
 import SignupPage from './components/Auth/SignupPage.jsx';
+import LandingPage from './components/Landing/LandingPage.jsx';
 import Dashboard from './components/Dashboard/Dashboard.jsx';
 
 import TopNav from './components/TopNav.jsx';
@@ -24,7 +25,7 @@ function MainStudioApp() {
 
   // Active view: 'dashboard' | 'studio' | 'login' | 'signup'
   const [currentView, setCurrentView] = useState('dashboard');
-  const [authView, setAuthView] = useState('login'); // 'login' | 'signup'
+  const [authView, setAuthView] = useState('landing'); // 'landing' | 'login' | 'signup'
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -86,12 +87,25 @@ function MainStudioApp() {
     );
   }
 
-  // Route Guard: Logged-out users only see Login or Signup
+  // Route Guard: Logged-out users see Landing, Login, or Signup
   if (!isAuthenticated) {
     if (authView === 'signup') {
       return <SignupPage onNavigateToLogin={() => setAuthView('login')} />;
     }
-    return <LoginPage onNavigateToSignup={() => setAuthView('signup')} />;
+    if (authView === 'login') {
+      return <LoginPage onNavigateToSignup={() => setAuthView('signup')} />;
+    }
+    return (
+      <LandingPage
+        onGetStarted={() => setAuthView('signup')}
+        onExploreStudio={() => {
+          const el = document.getElementById('workspace');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onLogin={() => setAuthView('login')}
+        onSignup={() => setAuthView('signup')}
+      />
+    );
   }
 
   // Authenticated: Dashboard View
